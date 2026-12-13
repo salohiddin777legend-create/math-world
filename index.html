@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MathWorld</title>
+  <style>
+:root {
+  --bg: #1b1a18;
+  --panel: #312e2b;
+  --panel2: #3b3733;
+  --card2: #2a2724;
+  --inputbg: #1b1a18;
+  --text: #f4f4f4;
+  --muted: #b0aca5;
+  --green: #81b64c;
+  --green-dark: #5d8a36;
+  --red: #e05252;
+  --gold: #f2b84b;
+  --purple: #8e6bf2;
+  --header: rgba(20,19,17,.85);
+  --foot-a: #181715;
+  --foot-b: #100f0e;
+  --line: rgba(255,255,255,.07);
+  --shadow: rgba(0,0,0,.35);
+  --glow1: rgba(129,182,76,.18);
+  --glow2: rgba(142,107,242,.15);
+  --glow3: rgba(242,184,75,.12);
+  --radius: 14px;
+}
+[data-theme="light"] {
+  --bg: #f3f1ec;
+  --panel: #ffffff;
+  --panel2: #ece8e1;
+  --card2: #faf8f4;
+  --inputbg: #ffffff;
+  --text: #262421;
+  --muted: #6b665e;
+  --green: #5b9a2e;
+  --green-dark: #477a22;
+  --red: #d03c3c;
+  --gold: #b87400;
+  --purple: #6f4fd8;
+  --header: rgba(255,255,255,.88);
+  --foot-a: #ffffff;
+  --foot-b: #ece8e1;
+  --line: rgba(0,0,0,.09);
+  --shadow: rgba(60,50,30,.16);
+  --glow1: rgba(91,154,46,.14);
+  --glow2: rgba(111,79,216,.10);
+  --glow3: rgba(184,116,0,.10);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 15% 10%, var(--glow1), transparent 40%),
+    radial-gradient(circle at 85% 20%, var(--glow2), transparent 40%),
+    radial-gradient(circle at 50% 100%, var(--glow3), transparent 45%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* ---------- Sarlavha ---------- */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--header);
+  backdrop-filter: blur(10px);
+  border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, var(--green), var(--gold), var(--purple)) 1;
+}
+.logo {
+  font-size: 1.5rem;
+  white-space: nowrap;
+  font-weight: 900;
+  letter-spacing: .5px;
+  background: linear-gradient(90deg, var(--green), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+nav { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+nav button {
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: .93rem;
+  font-weight: 600;
+  transition: all .2s ease;
+}
+nav button:hover { background: var(--panel2); transform: translateY(-2px); }
+nav button.active {
+  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(129,182,76,.35);
+}
+.tools { display: flex; align-items: center; gap: 8px; }
+select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.iconbtn {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: transform .2s ease;
+}
+.iconbtn:hover { transform: rotate(20deg) scale(1.1); }
+
+/* ---------- Asosiy qism ---------- */
+main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 24px 20px; }
+h1, h2, h3 { margin-top: 0; }
+
+.card {
+  background: linear-gradient(160deg, var(--panel), var(--card2));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px var(--shadow);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.card:hover { transform: translateY(-3px); }
+/* Animatsiya faqat sahifa almashganda ishlaydi, har bosishda emas */
+main.enter .card, main.enter .pcard { animation: fadeUp .4s ease both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero { text-align: center; padding: 44px 20px; position: relative; overflow: hidden; }
+.hero > *:not(.syms) { position: relative; z-index: 1; }
+.hero h1 {
+  font-size: 2.7rem;
+  background: linear-gradient(90deg, var(--green), var(--gold), var(--purple));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.syms span {
+  position: absolute;
+  font-size: 3rem;
+  font-weight: 900;
+  opacity: .09;
+  animation: float 9s ease-in-out infinite;
+  user-select: none;
+}
+.syms span:nth-child(1) { top: 8%; left: 6%; }
+.syms span:nth-child(2) { top: 62%; left: 12%; animation-delay: -2s; }
+.syms span:nth-child(3) { top: 14%; right: 10%; animation-delay: -4s; }
+.syms span:nth-child(4) { top: 70%; right: 7%; animation-delay: -6s; }
+.syms span:nth-child(5) { top: 40%; left: 46%; animation-delay: -3s; }
+.syms span:nth-child(6) { top: 80%; left: 60%; animation-delay: -5s; }
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-16px) rotate(8deg); }
+}
+.muted { color: var(--muted); font-size: .92rem; }
+.big { font-size: 3rem; font-weight: 900; margin: 10px 0; color: var(--gold); }
+
+/* ---------- Statistika va progress ---------- */
+.stats { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 20px 0; }
+.stat {
+  background: var(--panel2);
+  border-radius: 12px;
+  padding: 14px 24px;
+  text-align: center;
+  border-bottom: 3px solid var(--green);
+  transition: transform .2s ease;
+}
+.stat:hover { transform: scale(1.06); }
+.stat b { display: block; font-size: 1.6rem; color: var(--gold); }
+.bar { height: 12px; background: var(--panel2); border-radius: 99px; overflow: hidden; max-width: 460px; margin: 6px auto; }
+.bar > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--gold));
+  border-radius: 99px;
+  transition: width .5s ease;
+}
+.spark { width: 100%; max-width: 460px; height: 70px; display: block; margin: 14px auto 0; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 26px; }
+.feat {
+  background: var(--panel2);
+  border-radius: 12px;
+  padding: 18px 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.feat:hover { transform: translateY(-4px); box-shadow: 0 8px 18px var(--shadow); }
+.feat .ico { display: block; font-size: 2rem; margin-bottom: 6px; }
+
+/* ---------- Tugmalar ---------- */
+button.primary, .primary {
+  background: linear-gradient(135deg, #95cc5a, var(--green-dark));
+  color: #fff;
+  border: 0;
+  padding: 13px 30px;
+  border-radius: 12px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #46682a, 0 8px 18px var(--shadow);
+  transition: all .15s ease;
+}
+button.primary:hover { filter: brightness(1.1); transform: translateY(-2px); }
+button.primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #46682a; }
+.ghost {
+  background: transparent;
+  border: 1px solid var(--muted);
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: .95rem;
+  transition: all .2s ease;
+}
+.ghost:hover { color: var(--text); border-color: var(--text); }
+label.filebtn { display: inline-block; font-weight: 400; }
+.danger {
+  background: var(--red);
+  color: #fff;
+  border: 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: filter .2s ease;
+}
+.danger:hover { filter: brightness(1.15); }
+
+/* ---------- Formalar ---------- */
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 5px 0 12px;
+  border-radius: 10px;
+  border: 2px solid var(--panel2);
+  background: var(--inputbg);
+  color: var(--text);
+  font-size: 1rem;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(129,182,76,.25);
+}
+label { font-size: .9rem; color: var(--muted); font-weight: 600; }
+details { margin: 6px 0 12px; }
+summary { cursor: pointer; padding: 6px 0; }
+
+/* ---------- Savol, taymer va variantlar ---------- */
+.q { font-size: 1.9rem; margin: 16px 0 22px; }
+.timer { height: 8px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin: 12px 0 4px; }
+.timer > i { display: block; height: 100%; background: var(--green); transition: width .1s linear; }
+.timer > i.low { background: var(--red); }
+.streak { color: var(--gold); font-weight: 800; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.opt {
+  background: var(--panel2);
+  color: var(--text);
+  border: 2px solid transparent;
+  padding: 18px;
+  border-radius: 12px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.opt:hover:not(:disabled) { border-color: var(--green); transform: translateY(-3px); filter: brightness(1.08); }
+.opt.ok { background: var(--green-dark); color: #fff; border-color: var(--green); animation: pop .35s ease; }
+.opt.bad { background: #7a2e2e; color: #fff; border-color: var(--red); animation: shake .35s ease; }
+@keyframes pop { 50% { transform: scale(1.06); } }
+@keyframes shake {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.fb { font-weight: 800; font-size: 1.15rem; }
+.okt { color: var(--green); }
+.badt { color: var(--red); }
+
+/* ---------- Jadvallar va podium ---------- */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 14px; text-align: start; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .6px; }
+table tr:hover td { background: rgba(128,128,128,.07); }
+tr.me td { background: rgba(129,182,76,.18); font-weight: 700; }
+.elo { font-weight: 900; color: var(--gold); }
+.badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 800;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.ava {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+  margin-inline-end: 10px;
+  vertical-align: middle;
+}
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; margin-bottom: 18px; }
+.pcard {
+  text-align: center;
+  border-radius: var(--radius);
+  padding: 16px 8px;
+  background: linear-gradient(160deg, var(--panel), var(--card2));
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 20px var(--shadow);
+  word-break: break-word;
+}
+.pcard.p1 { order: 2; padding-top: 30px; border-color: var(--gold); box-shadow: 0 0 26px rgba(242,184,75,.3); }
+.pcard.p2 { order: 1; }
+.pcard.p3 { order: 3; }
+.pcard .medal { font-size: 2.2rem; }
+.pcard .ava { width: 56px; height: 56px; font-size: 1.5rem; margin: 6px 0 8px; }
+
+/* ---------- Video va boshqalar ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.video iframe, .video video {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 0;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 6px 18px var(--shadow);
+}
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.checks label { display: block; color: var(--text); margin: 6px 0; }
+.checks input { width: auto; margin-inline-end: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* ---------- Pastki qism: katta rahmat yozuvi ---------- */
+footer {
+  text-align: center;
+  padding: 34px 20px;
+  background: linear-gradient(180deg, var(--foot-a), var(--foot-b));
+  border-top: 4px solid transparent;
+  border-image: linear-gradient(90deg, var(--green), var(--gold), var(--purple)) 1;
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: .4px;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(242,184,75,.4);
+  animation: glow 3s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from { text-shadow: 0 0 10px rgba(242,184,75,.2); }
+  to { text-shadow: 0 0 26px rgba(242,184,75,.7); }
+}
+
+/* ---------- Telefon va qulaylik ---------- */
+@media (max-width: 600px) {
+  header { padding: 10px 14px; gap: 8px; }
+  .logo { flex: 1; }
+  .tools { order: 2; }
+  nav { order: 3; flex: 0 0 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  nav button { flex: none; white-space: nowrap; }
+  .features { grid-template-columns: 1fr 1fr; }
+  .stat { padding: 10px 14px; }
+  .stat b { font-size: 1.25rem; }
+  .hero { padding: 30px 14px; }
+  .opts { grid-template-columns: 1fr; }
+  .q { font-size: 1.4rem; }
+  .hero h1 { font-size: 2rem; }
+  .podium { gap: 6px; }
+  .pcard .ava { width: 44px; height: 44px; }
+  footer { font-size: 1.3rem; padding: 26px 14px; }
+  th, td { padding: 10px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Premium (pullik versiya) ---------- */
+.price { font-size: 2rem; font-weight: 900; color: var(--gold); margin: 12px 0; }
+.benefits { list-style: none; padding: 0; margin: 16px auto; max-width: 360px; text-align: start; }
+.benefits li { padding: 6px 0; font-weight: 600; }
+.benefits li::before { content: "✅ "; }
+.ccard {
+  max-width: 380px; margin: 16px auto; padding: 22px; border-radius: 18px; color: #fff; text-align: start;
+  background: linear-gradient(135deg, #1f4e79, #6a3fb5 60%, #c2478b);
+  box-shadow: 0 10px 28px rgba(60,30,120,.45);
+  position: relative; overflow: hidden;
+}
+.ccard::after { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.ccard .lbl { font-size: .8rem; opacity: .8; text-transform: uppercase; letter-spacing: 1px; }
+.ccard .num { font-size: 1.5rem; letter-spacing: 2px; font-family: ui-monospace, Menlo, Consolas, monospace; margin: 10px 0 14px; word-break: break-all; }
+.ccard .holder { font-weight: 700; text-transform: uppercase; min-height: 1.2em; }
+.notice { background: rgba(242,184,75,.14); border: 1px solid var(--gold); border-radius: 12px; padding: 12px 16px; margin: 12px 0; font-weight: 600; }
+.notice.okbox { background: rgba(129,182,76,.16); border-color: var(--green); }
+.lockbox { text-align: center; padding: 50px 20px; }
+.lockbox .bigico { font-size: 3.4rem; }
+.pstar { color: var(--gold); }
+@media (max-width: 600px) { .ccard .num { font-size: 1.15rem; } .price { font-size: 1.6rem; } }
+
+/* ---------- Dizayn sayqali (v4) ---------- */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 25%, transparent 75%);
+}
+::selection { background: var(--green); color: #fff; }
+nav { gap: 3px; }
+nav button { padding: 8px 9px; font-size: .9rem; }
+.hero {
+  border: 1px solid transparent;
+  background: linear-gradient(160deg, var(--panel), var(--card2)) padding-box,
+              linear-gradient(135deg, var(--green), var(--gold), var(--purple)) border-box;
+}
+.hero::before {
+  content: ""; position: absolute; left: 50%; top: -150px; width: 360px; height: 360px; border-radius: 50%;
+  transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(circle, var(--glow2), transparent 70%);
+}
+.hero h1 { letter-spacing: .5px; text-shadow: 0 6px 30px rgba(142,107,242,.25); }
+.stat { position: relative; background: linear-gradient(160deg, var(--panel2), var(--card2)); border: 1px solid var(--line); border-bottom: 3px solid var(--green); }
+.features { gap: 16px; }
+.feat { position: relative; background: linear-gradient(160deg, var(--panel2), var(--card2)); border: 1px solid var(--line); border-top: 3px solid var(--green); }
+.feat:nth-child(2) { border-top-color: var(--gold); }
+.feat:nth-child(3) { border-top-color: var(--purple); }
+.feat:nth-child(4) { border-top-color: var(--red); }
+.feat .ico { width: 54px; height: 54px; line-height: 54px; margin: 0 auto 8px; border-radius: 50%; background: rgba(128,128,128,.14); }
+.podium { align-items: end; }
+.pcard.p1 { min-height: 240px; }
+.pcard.p2 { min-height: 205px; }
+.pcard.p3 { min-height: 185px; }
+.price {
+  display: inline-block; padding: 10px 30px; border-radius: 999px; font-size: 1.8rem;
+  background: linear-gradient(135deg, rgba(242,184,75,.28), rgba(242,184,75,.08)); border: 1px solid var(--gold);
+  box-shadow: 0 0 30px rgba(242,184,75,.22);
+}
+.benefits { background: rgba(128,128,128,.10); border: 1px solid var(--line); border-radius: 14px; padding: 12px 20px; }
+.benefits li { border-bottom: 1px dashed var(--line); }
+.benefits li:last-child { border-bottom: 0; }
+.ccard { transition: transform .3s ease; }
+.ccard:hover { transform: rotate(-1.2deg) scale(1.02); }
+.lockbox .bigico { filter: drop-shadow(0 6px 14px rgba(0,0,0,.4)); }
+button.primary { position: relative; overflow: hidden; }
+button.primary::after {
+  content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg);
+  transition: left .5s ease;
+}
+button.primary:hover::after { left: 130%; }
+table { border-radius: 12px; overflow: hidden; }
+th { background: rgba(128,128,128,.08); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--panel2); border-radius: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+@media (max-width: 600px) { .pcard.p1 { min-height: 200px; } .pcard.p2 { min-height: 170px; } .pcard.p3 { min-height: 150px; } .price { font-size: 1.4rem; padding: 8px 20px; } }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">∑ MathWorld</div>
+    <nav id="nav"></nav>
+    <div class="tools">
+      <button id="theme" class="iconbtn" type="button" aria-label="Theme">☀️</button>
+      <select id="lang" aria-label="Language"></select>
+      <div id="google_translate_element"></div>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer id="footer"></footer>
+
+  <script>
+// Tarjimalar. Yangi til qo'shish uchun pastdagi bloklardan birini nusxalab, tarjima qiling.
+// Tarjima topilmasa, ingliz tili ishlatiladi.
+const I18N = {
+  uz: {
+    name: "O'zbekcha",
+    home: "Bosh sahifa", tests: "Testlar", tournaments: "Chempionatlar", leaderboard: "Elo jadvali",
+    videos: "Video darslar", admin: "Asoschi",
+    subtitle: "Matematikani o'rgan, testlar yech va dunyo reytingida ko'tarilib bor!",
+    yourName: "Ismingiz", start: "Boshlash", rating: "Elo", games: "O'yinlar", rank: "O'rin",
+    player: "O'yinchi", league: "Liga", play: "O'ynash", correct: "To'g'ri!", incorrect: "Noto'g'ri",
+    next: "Keyingisi", finish: "Tugatish", result: "Natija", difficulty: "Qiyinlik",
+    join: "Qatnashish", played: "Siz qatnashgansiz", noItems: "Hozircha hech narsa yo'q",
+    thanks: "Men bu sayt yaratilishida Madina ustozga rahmat aytaman",
+    password: "Parol", login: "Kirish", logout: "Chiqish", wrongPass: "Parol noto'g'ri",
+    addTest: "Test qo'shish", question: "Savol", option: "Variant", correctOpt: "To'g'ri variant raqami (1-4)",
+    save: "Saqlash", addVideo: "Video dars qo'shish", videoTitle: "Sarlavha",
+    videoUrl: "Video havolasi (YouTube yoki .mp4)", newTournament: "Yangi chempionat",
+    tName: "Chempionat nomi", pickTests: "Savollarni tanlang", delete: "O'chirish",
+    needName: "Avval ismingizni kiriting", welcome: "Xush kelibsiz"
+  },
+  en: {
+    name: "English",
+    home: "Home", tests: "Tests", tournaments: "Championships", leaderboard: "Elo table",
+    videos: "Video lessons", admin: "Founder",
+    subtitle: "Learn math, solve tests and climb the world ranking!",
+    yourName: "Your name", start: "Start", rating: "Elo", games: "Games", rank: "Rank",
+    player: "Player", league: "League", play: "Play", correct: "Correct!", incorrect: "Incorrect",
+    next: "Next", finish: "Finish", result: "Result", difficulty: "Difficulty",
+    join: "Join", played: "You already played", noItems: "Nothing here yet",
+    thanks: "I thank teacher Madina for helping create this site",
+    password: "Password", login: "Log in", logout: "Log out", wrongPass: "Wrong password",
+    addTest: "Add test", question: "Question", option: "Option", correctOpt: "Correct option number (1-4)",
+    save: "Save", addVideo: "Add video lesson", videoTitle: "Title",
+    videoUrl: "Video link (YouTube or .mp4)", newTournament: "New championship",
+    tName: "Championship name", pickTests: "Pick questions", delete: "Delete",
+    needName: "Enter your name first", welcome: "Welcome"
+  },
+  ru: {
+    name: "Русский",
+    home: "Главная", tests: "Тесты", tournaments: "Чемпионаты", leaderboard: "Таблица Эло",
+    videos: "Видеоуроки", admin: "Основатель",
+    subtitle: "Изучай математику, решай тесты и поднимайся в мировом рейтинге!",
+    yourName: "Ваше имя", start: "Начать", rating: "Эло", games: "Игры", rank: "Место",
+    player: "Игрок", league: "Лига", play: "Играть", correct: "Верно!", incorrect: "Неверно",
+    next: "Далее", finish: "Завершить", result: "Результат", difficulty: "Сложность",
+    join: "Участвовать", played: "Вы уже участвовали", noItems: "Пока ничего нет",
+    thanks: "Я благодарю учителя Мадину за помощь в создании этого сайта"
+  },
+  tr: {
+    name: "Türkçe",
+    home: "Ana sayfa", tests: "Testler", tournaments: "Şampiyonalar", leaderboard: "Elo tablosu",
+    videos: "Video dersler", admin: "Kurucu",
+    subtitle: "Matematik öğren, testleri çöz ve dünya sıralamasında yüksel!",
+    yourName: "Adınız", start: "Başla", rating: "Elo", games: "Oyunlar", rank: "Sıra",
+    player: "Oyuncu", league: "Lig", play: "Oyna", correct: "Doğru!", incorrect: "Yanlış",
+    next: "Sonraki", finish: "Bitir", result: "Sonuç", difficulty: "Zorluk",
+    join: "Katıl", played: "Zaten katıldınız", noItems: "Henüz bir şey yok",
+    thanks: "Bu sitenin oluşturulmasında Madina öğretmene teşekkür ederim"
+  },
+  ar: {
+    name: "العربية", rtl: true,
+    home: "الرئيسية", tests: "الاختبارات", tournaments: "البطولات", leaderboard: "جدول إيلو",
+    videos: "دروس الفيديو", admin: "المؤسس",
+    subtitle: "تعلّم الرياضيات وحلّ الاختبارات وارتقِ في التصنيف العالمي!",
+    yourName: "اسمك", start: "ابدأ", rating: "إيلو", games: "المباريات", rank: "المركز",
+    player: "اللاعب", league: "الدوري", play: "العب", correct: "صحيح!", incorrect: "خطأ",
+    next: "التالي", finish: "إنهاء", result: "النتيجة", difficulty: "الصعوبة",
+    join: "شارك", played: "لقد شاركت بالفعل", noItems: "لا شيء هنا بعد",
+    thanks: "أشكر المعلمة مدينة على المساعدة في إنشاء هذا الموقع"
+  },
+  es: {
+    name: "Español",
+    home: "Inicio", tests: "Pruebas", tournaments: "Campeonatos", leaderboard: "Tabla Elo",
+    videos: "Videolecciones", admin: "Fundador",
+    subtitle: "¡Aprende matemáticas, resuelve pruebas y sube en el ranking mundial!",
+    yourName: "Tu nombre", start: "Empezar", rating: "Elo", games: "Partidas", rank: "Puesto",
+    player: "Jugador", league: "Liga", play: "Jugar", correct: "¡Correcto!", incorrect: "Incorrecto",
+    next: "Siguiente", finish: "Terminar", result: "Resultado", difficulty: "Dificultad",
+    join: "Participar", played: "Ya participaste", noItems: "Aún no hay nada",
+    thanks: "Agradezco a la maestra Madina por ayudar a crear este sitio"
+  },
+  fr: {
+    name: "Français",
+    home: "Accueil", tests: "Tests", tournaments: "Championnats", leaderboard: "Classement Elo",
+    videos: "Cours vidéo", admin: "Fondateur",
+    subtitle: "Apprenez les maths, résolvez des tests et montez dans le classement mondial !",
+    yourName: "Votre nom", start: "Commencer", rating: "Elo", games: "Parties", rank: "Rang",
+    player: "Joueur", league: "Ligue", play: "Jouer", correct: "Correct !", incorrect: "Incorrect",
+    next: "Suivant", finish: "Terminer", result: "Résultat", difficulty: "Difficulté",
+    join: "Participer", played: "Vous avez déjà participé", noItems: "Rien pour l'instant",
+    thanks: "Je remercie l'enseignante Madina pour son aide dans la création de ce site"
+  },
+  de: {
+    name: "Deutsch",
+    home: "Startseite", tests: "Tests", tournaments: "Meisterschaften", leaderboard: "Elo-Tabelle",
+    videos: "Videolektionen", admin: "Gründer",
+    subtitle: "Lerne Mathe, löse Tests und steige in der Weltrangliste auf!",
+    yourName: "Dein Name", start: "Starten", rating: "Elo", games: "Spiele", rank: "Platz",
+    player: "Spieler", league: "Liga", play: "Spielen", correct: "Richtig!", incorrect: "Falsch",
+    next: "Weiter", finish: "Beenden", result: "Ergebnis", difficulty: "Schwierigkeit",
+    join: "Teilnehmen", played: "Du hast bereits teilgenommen", noItems: "Noch nichts vorhanden",
+    thanks: "Ich danke der Lehrerin Madina für ihre Hilfe bei der Erstellung dieser Seite"
+  },
+  zh: {
+    name: "中文",
+    home: "首页", tests: "测试", tournaments: "锦标赛", leaderboard: "Elo 排行榜",
+    videos: "视频课程", admin: "创始人",
+    subtitle: "学习数学，做测试，冲击世界排名！",
+    yourName: "你的名字", start: "开始", rating: "Elo", games: "场次", rank: "排名",
+    player: "玩家", league: "联赛", play: "开始", correct: "正确！", incorrect: "错误",
+    next: "下一题", finish: "完成", result: "结果", difficulty: "难度",
+    join: "参加", played: "你已参加过", noItems: "暂无内容",
+    thanks: "感谢 Madina 老师帮助创建这个网站"
+  },
+  hi: {
+    name: "हिन्दी",
+    home: "होम", tests: "टेस्ट", tournaments: "चैंपियनशिप", leaderboard: "Elo तालिका",
+    videos: "वीडियो पाठ", admin: "संस्थापक",
+    subtitle: "गणित सीखो, टेस्ट हल करो और विश्व रैंकिंग में आगे बढ़ो!",
+    yourName: "आपका नाम", start: "शुरू करें", rating: "Elo", games: "खेल", rank: "स्थान",
+    player: "खिलाड़ी", league: "लीग", play: "खेलें", correct: "सही!", incorrect: "गलत",
+    next: "अगला", finish: "समाप्त", result: "परिणाम", difficulty: "कठिनाई",
+    join: "भाग लें", played: "आप भाग ले चुके हैं", noItems: "अभी कुछ नहीं है",
+    thanks: "इस साइट को बनाने में मदद के लिए मैं मदीना शिक्षिका को धन्यवाद देता हूँ"
+  },
+  ja: {
+    name: "日本語",
+    home: "ホーム", tests: "テスト", tournaments: "選手権", leaderboard: "Eloランキング",
+    videos: "動画レッスン", admin: "創設者",
+    subtitle: "数学を学び、テストを解いて、世界ランキングを駆け上がろう！",
+    yourName: "お名前", start: "開始", rating: "Elo", games: "対戦数", rank: "順位",
+    player: "プレイヤー", league: "リーグ", play: "プレイ", correct: "正解！", incorrect: "不正解",
+    next: "次へ", finish: "終了", result: "結果", difficulty: "難易度",
+    join: "参加", played: "すでに参加済みです", noItems: "まだ何もありません",
+    thanks: "このサイトの制作を手伝ってくれたマディナ先生に感謝します"
+  },
+  ko: {
+    name: "한국어",
+    home: "홈", tests: "테스트", tournaments: "챔피언십", leaderboard: "Elo 순위표",
+    videos: "동영상 강의", admin: "설립자",
+    subtitle: "수학을 배우고 테스트를 풀며 세계 랭킹에 도전하세요!",
+    yourName: "이름", start: "시작", rating: "Elo", games: "경기", rank: "순위",
+    player: "선수", league: "리그", play: "플레이", correct: "정답!", incorrect: "오답",
+    next: "다음", finish: "종료", result: "결과", difficulty: "난이도",
+    join: "참가", played: "이미 참가했습니다", noItems: "아직 아무것도 없습니다",
+    thanks: "이 사이트를 만드는 데 도움을 주신 마디나 선생님께 감사드립니다"
+  }
+};
+
+
+// ================== QO'SHIMCHA TARJIMALAR ==================
+// Premium matnlari uz / en / ru tillarida. Boshqa tillarda ingliz matni ko'rinadi.
+const EXTRA = {
+  uz: {
+    theme: "Mavzu", streak: "Seriya", timeUp: "Vaqt tugadi!", toNext: "keyingi ligagacha", maxLeague: "Eng yuqori liga!",
+    eloHistory: "Elo tarixi", backup: "Zaxira nusxa", exportData: "Yuklab olish", importData: "Yuklash",
+    imported: "Ma'lumotlar yuklandi", importFail: "Fayl noto'g'ri",
+    backupNote: "Ma'lumotlar shu brauzerda saqlanadi. Boshqa kompyuterga ko'chirish uchun yuklab oling.",
+    moreLangs: "Boshqa tillarda (ixtiyoriy)",
+    correctAnswer: "To'g'ri javob", allDone: "Siz barcha savollarni yechdingiz! Yangi savollar qo'shilishini kuting.",
+    limitReached: "Bugungi bepul savollar tugadi. Premium bilan cheksiz davom eting!",
+    freeLeft: "Bugungi bepul savollar", getPremium: "Premium olish", locked: "Bu bo'lim faqat Premium uchun",
+    needPremium: "Chempionatda qatnashish uchun Premium kerak",
+    premium: "Premium", premiumTitle: "MathWorld Premium", premiumDesc: "Cheksiz savollar, chempionatlar va video darslar",
+    benefit1: "Cheksiz kunlik savollar", benefit2: "Chempionatlarda qatnashish", benefit3: "Barcha video darslar", benefit4: "⭐ Profilda Premium belgisi",
+    cardNumber: "Karta raqami", copy: "Nusxalash", copied: "Karta raqami nusxalandi",
+    payHow: "To'lovni yuqoridagi kartaga o'tkazing, so'ng «To'lov qildim» tugmasini bosing. Asoschi tasdiqlagach Premium yoqiladi.",
+    paidBtn: "To'lov qildim", payNote: "Izoh (telefon raqam yoki to'lov vaqti)", requestSent: "So'rov yuborildi. Asoschi tasdiqlashini kuting.",
+    requestPending: "To'lov so'rovingiz asoschi tasdig'ini kutmoqda.",
+    haveCode: "Faollashtirish kodi bor?", code: "Kod", activate: "Faollashtirish", invalidCode: "Kod noto'g'ri yoki ishlatilgan",
+    premiumActive: "Premium faol", until: "gacha",
+    paySettings: "To'lov sozlamalari", cardHolder: "Karta egasi", priceText: "Narx matni", durationDays: "Premium muddati (kun)",
+    dailyLimit: "Kunlik bepul savollar soni", saved: "Saqlandi", invalidCard: "Karta raqami 16 ta raqamdan iborat bo'lishi kerak",
+    requests: "To'lov so'rovlari", approve: "Tasdiqlash", reject: "Rad etish", noRequests: "So'rov yo'q",
+    genCode: "Kod yaratish", codes: "Faollashtirish kodlari", used: "ishlatilgan", free: "bo'sh",
+    onlyFounder: "Karta raqamini faqat asoschi o'zgartira oladi"
+  },
+  en: {
+    theme: "Theme", streak: "Streak", timeUp: "Time is up!", toNext: "to next league", maxLeague: "Top league!",
+    eloHistory: "Elo history", backup: "Backup", exportData: "Download", importData: "Upload",
+    imported: "Data imported", importFail: "Invalid file",
+    backupNote: "Data is stored in this browser. Download it to move to another computer.",
+    moreLangs: "Other languages (optional)",
+    correctAnswer: "Correct answer", allDone: "You solved all the questions! Wait for new ones to be added.",
+    limitReached: "Today's free questions are over. Go Premium for unlimited play!",
+    freeLeft: "Free questions today", getPremium: "Get Premium", locked: "This section is Premium only",
+    needPremium: "Premium is required to join championships",
+    premium: "Premium", premiumTitle: "MathWorld Premium", premiumDesc: "Unlimited questions, championships and video lessons",
+    benefit1: "Unlimited daily questions", benefit2: "Join championships", benefit3: "All video lessons", benefit4: "⭐ Premium badge on your profile",
+    cardNumber: "Card number", copy: "Copy", copied: "Card number copied",
+    payHow: "Transfer the payment to the card above, then press “I paid”. Premium turns on once the founder confirms.",
+    paidBtn: "I paid", payNote: "Note (phone number or payment time)", requestSent: "Request sent. Wait for the founder to confirm.",
+    requestPending: "Your payment request is waiting for the founder's confirmation.",
+    haveCode: "Have an activation code?", code: "Code", activate: "Activate", invalidCode: "Code is invalid or already used",
+    premiumActive: "Premium active", until: "until",
+    paySettings: "Payment settings", cardHolder: "Card holder", priceText: "Price text", durationDays: "Premium duration (days)",
+    dailyLimit: "Free questions per day", saved: "Saved", invalidCard: "Card number must have 16 digits",
+    requests: "Payment requests", approve: "Approve", reject: "Reject", noRequests: "No requests",
+    genCode: "Generate code", codes: "Activation codes", used: "used", free: "unused",
+    onlyFounder: "Only the founder can change the card number"
+  },
+  ru: {
+    theme: "Тема", streak: "Серия", timeUp: "Время вышло!", toNext: "до следующей лиги", maxLeague: "Высшая лига!",
+    eloHistory: "История Эло", backup: "Резервная копия", exportData: "Скачать", importData: "Загрузить",
+    imported: "Данные загружены", importFail: "Неверный файл",
+    backupNote: "Данные хранятся в этом браузере. Скачайте, чтобы перенести на другой компьютер.",
+    moreLangs: "Другие языки (необязательно)",
+    correctAnswer: "Правильный ответ", allDone: "Вы решили все вопросы! Ждите новых.",
+    limitReached: "Бесплатные вопросы на сегодня закончились. Premium — без ограничений!",
+    freeLeft: "Бесплатных вопросов сегодня", getPremium: "Получить Premium", locked: "Раздел только для Premium",
+    needPremium: "Для участия в чемпионате нужен Premium",
+    premium: "Premium", premiumTitle: "MathWorld Premium", premiumDesc: "Безлимитные вопросы, чемпионаты и видеоуроки",
+    benefit1: "Безлимитные вопросы каждый день", benefit2: "Участие в чемпионатах", benefit3: "Все видеоуроки", benefit4: "⭐ Значок Premium в профиле",
+    cardNumber: "Номер карты", copy: "Копировать", copied: "Номер карты скопирован",
+    payHow: "Переведите оплату на карту выше и нажмите «Я оплатил». Premium включится после подтверждения основателя.",
+    paidBtn: "Я оплатил", payNote: "Заметка (телефон или время оплаты)", requestSent: "Запрос отправлен. Ждите подтверждения основателя.",
+    requestPending: "Ваш запрос ждёт подтверждения основателя.",
+    haveCode: "Есть код активации?", code: "Код", activate: "Активировать", invalidCode: "Код неверный или уже использован",
+    premiumActive: "Premium активен", until: "до",
+    paySettings: "Настройки оплаты", cardHolder: "Владелец карты", priceText: "Текст цены", durationDays: "Срок Premium (дней)",
+    dailyLimit: "Бесплатных вопросов в день", saved: "Сохранено", invalidCard: "Номер карты должен состоять из 16 цифр",
+    requests: "Запросы на оплату", approve: "Подтвердить", reject: "Отклонить", noRequests: "Запросов нет",
+    genCode: "Создать код", codes: "Коды активации", used: "использован", free: "свободен",
+    onlyFounder: "Номер карты может менять только основатель"
+  }
+};
+Object.keys(EXTRA).forEach(l => { if (I18N[l]) Object.assign(I18N[l], EXTRA[l]); });
+
+// ================== SOZLAMALAR ==================
+const ADMIN_PASSWORD = "13579";   // Asoschi paroli
+const START_ELO = 1000;           // Yangi o'yinchi boshlang'ich Elo
+const K = 32;                     // Elo o'zgarish koeffitsienti
+const QUESTION_TIME = 20;         // Har bir savolga soniya
+const KEY = "mathworld_data_v2";
+const DEFAULT_SETTINGS = {
+  card: "0000 0000 0000 0000",    // Asoschi panelidan o'zgartiriladi
+  holder: "",
+  price: "29 000 so'm / oy",
+  days: 30,                       // Premium muddati
+  freeLimit: 5                    // Bepul foydalanuvchi uchun kunlik savollar
+};
+const LEAGUES = [
+  { min: 0, name: "🥉 Bronze" }, { min: 1100, name: "🥈 Silver" }, { min: 1300, name: "🥇 Gold" },
+  { min: 1500, name: "💠 Platinum" }, { min: 1700, name: "💎 Diamond" }, { min: 1900, name: "👑 Master" }
+];
+
+// ================== XAVFSIZ SAQLASH ==================
+// Brauzer localStorage'ni bloklasa ham sayt ishlayveradi (ma'lumot faqat sahifa yopilguncha turadi)
+const mem = {};
+const makeStore = kind => ({
+  get(k) { try { return window[kind].getItem(k); } catch (e) { return mem[kind + k] ?? null; } },
+  set(k, v) { try { window[kind].setItem(k, v); } catch (e) { mem[kind + k] = String(v); } },
+  del(k) { try { window[kind].removeItem(k); } catch (e) { delete mem[kind + k]; } }
+});
+const local = makeStore("localStorage");
+const sess = makeStore("sessionStorage");
+
+// ================== HOLAT ==================
+let lang = local.get("mw_lang") || "uz";
+if (!I18N[lang]) lang = "uz";
+let theme = local.get("mw_theme") === "light" ? "light" : "dark";
+let view = "home";
+let session = null;
+let timerId = null;
+let lastKey = "";
+let db = loadDB();
+
+function seed() {
+  // Matn kerak bo'lgan savollar barcha 12 tilda, formulali savollar esa bitta matn
+  const W = {
+    percent: {
+      uz: "200 ning 15% i necha?", en: "What is 15% of 200?", ru: "Сколько будет 15% от 200?",
+      tr: "200'ün %15'i kaçtır?", ar: "كم يساوي 15% من 200؟", es: "¿Cuánto es el 15% de 200?",
+      fr: "Combien font 15 % de 200 ?", de: "Wie viel sind 15 % von 200?", zh: "200 的 15% 是多少？",
+      hi: "200 का 15% कितना होता है?", ja: "200の15%はいくつですか？", ko: "200의 15%는 얼마입니까?"
+    },
+    x15: {
+      uz: "x + 7 = 15 bo'lsa, x = ?", en: "If x + 7 = 15, what is x?", ru: "Если x + 7 = 15, чему равен x?",
+      tr: "x + 7 = 15 ise x kaçtır?", ar: "إذا كان x + 7 = 15، فما قيمة x؟", es: "Si x + 7 = 15, ¿cuánto vale x?",
+      fr: "Si x + 7 = 15, combien vaut x ?", de: "Wenn x + 7 = 15 ist, was ist x?", zh: "如果 x + 7 = 15，那么 x 等于多少？",
+      hi: "यदि x + 7 = 15 है, तो x क्या है?", ja: "x + 7 = 15 のとき、x はいくつですか？", ko: "x + 7 = 15일 때, x는 얼마입니까?"
+    },
+    triangle: {
+      uz: "Uchburchak ichki burchaklari yig'indisi?", en: "What is the sum of the interior angles of a triangle?",
+      ru: "Чему равна сумма внутренних углов треугольника?", tr: "Bir üçgenin iç açılarının toplamı kaçtır?",
+      ar: "ما مجموع الزوايا الداخلية للمثلث؟", es: "¿Cuál es la suma de los ángulos interiores de un triángulo?",
+      fr: "Quelle est la somme des angles intérieurs d'un triangle ?", de: "Wie groß ist die Summe der Innenwinkel eines Dreiecks?",
+      zh: "三角形的内角和是多少？", hi: "त्रिभुज के अंतः कोणों का योग कितना होता है?",
+      ja: "三角形の内角の和はいくつですか？", ko: "삼각형의 내각의 합은 얼마입니까?"
+    },
+    x16: {
+      uz: "3x − 5 = 16 bo'lsa, x = ?", en: "If 3x − 5 = 16, what is x?", ru: "Если 3x − 5 = 16, чему равен x?",
+      tr: "3x − 5 = 16 ise x kaçtır?", ar: "إذا كان 3x − 5 = 16، فما قيمة x؟", es: "Si 3x − 5 = 16, ¿cuánto vale x?",
+      fr: "Si 3x − 5 = 16, combien vaut x ?", de: "Wenn 3x − 5 = 16 ist, was ist x?", zh: "如果 3x − 5 = 16，那么 x 等于多少？",
+      hi: "यदि 3x − 5 = 16 है, तो x क्या है?", ja: "3x − 5 = 16 のとき、x はいくつですか？", ko: "3x − 5 = 16일 때, x는 얼마입니까?"
+    },
+    deriv: {
+      uz: "f(x) = x³ bo'lsa, f'(x) = ?", en: "If f(x) = x³, what is f'(x)?", ru: "Если f(x) = x³, чему равна f'(x)?",
+      tr: "f(x) = x³ ise f'(x) kaçtır?", ar: "إذا كان f(x) = x³، فما قيمة f'(x)؟", es: "Si f(x) = x³, ¿cuánto es f'(x)?",
+      fr: "Si f(x) = x³, que vaut f'(x) ?", de: "Wenn f(x) = x³ ist, was ist f'(x)?", zh: "如果 f(x) = x³，那么 f'(x) 等于什么？",
+      hi: "यदि f(x) = x³ है, तो f'(x) क्या है?", ja: "f(x) = x³ のとき、f'(x) はいくつですか？", ko: "f(x) = x³일 때, f'(x)는 무엇입니까?"
+    }
+  };
+  const T = (q, opts, ans, diff, i) => ({ id: i, q, opts, ans, diff });
+  return {
+    players: {},
+    tests: [
+      T("12 × 12 = ?", ["124", "144", "132", "148"], 1, 800, 1),
+      T(W.percent, ["20", "25", "30", "35"], 2, 850, 2),
+      T(W.x15, ["6", "7", "8", "9"], 2, 800, 3),
+      T("√169 = ?", ["11", "12", "13", "14"], 2, 950, 4),
+      T("2¹⁰ = ?", ["512", "1024", "2048", "100"], 1, 1000, 5),
+      T(W.triangle, ["90°", "180°", "270°", "360°"], 1, 900, 6),
+      T(W.x16, ["5", "6", "7", "8"], 2, 1050, 7),
+      T("5! = ?", ["25", "60", "100", "120"], 3, 1100, 8),
+      T("log₁₀(1000) = ?", ["2", "3", "10", "100"], 1, 1250, 9),
+      T(W.deriv, ["x²", "3x", "3x²", "x⁴/4"], 2, 1500, 10)
+    ],
+    videos: [],
+    tournaments: []
+  };
+}
+function validDB(d) {
+  return d && typeof d === "object" && d.players && typeof d.players === "object" &&
+    Array.isArray(d.tests) && Array.isArray(d.videos) && Array.isArray(d.tournaments);
+}
+// Eski ma'lumotlarda yo'q maydonlarni to'ldiradi
+function ensureDB(d) {
+  d.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
+  if (!Array.isArray(d.requests)) d.requests = [];
+  if (!Array.isArray(d.codes)) d.codes = [];
+  return d;
+}
+function loadDB() {
+  try { const d = JSON.parse(local.get(KEY)); if (validDB(d)) return ensureDB(d); } catch (e) {}
+  return ensureDB(seed());
+}
+function save() { local.set(KEY, JSON.stringify(db)); }
+
+// ================== YORDAMCHILAR ==================
+const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+// Savol matnini hozirgi tilda qaytaradi (topilmasa en, uz yoki mavjud tilni)
+const getQ = q => typeof q.q === "string"
+  ? q.q
+  : (q.q[lang] || q.q.en || q.q.uz || Object.values(q.q)[0] || "");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const me = () => local.get("mw_me");
+const isAdmin = () => sess.get("mw_admin") === "1";
+const myData = () => { const n = me(); return n && Object.prototype.hasOwnProperty.call(db.players, n) ? db.players[n] : null; };
+const fmtDate = ts => new Date(ts).toLocaleDateString();
+
+// ---- Premium ----
+const isPremium = p => !!(p && p.premiumUntil && p.premiumUntil > Date.now());
+function todayKey() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function dailyLeft(p) {
+  if (isPremium(p)) return Infinity;
+  if (p.day !== todayKey()) { p.day = todayKey(); p.today = 0; }
+  return Math.max(0, db.settings.freeLimit - (p.today || 0));
+}
+function grantPremium(name, days) {
+  if (!Object.prototype.hasOwnProperty.call(db.players, name)) return false;
+  const p = db.players[name];
+  p.premiumUntil = Math.max(Date.now(), p.premiumUntil || 0) + days * 86400000;
+  return true;
+}
+function makeCode() {
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const r = new Uint32Array(10);
+  try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < 10; i++) r[i] = Math.floor(Math.random() * 4294967296); }
+  let s = ""; r.forEach(n => { s += A[n % A.length]; });
+  return s.slice(0, 5) + "-" + s.slice(5);
+}
+
+function leagueInfo(elo) {
+  let i = 0;
+  LEAGUES.forEach((l, k) => { if (elo >= l.min) i = k; });
+  const next = LEAGUES[i + 1];
+  const pct = next ? Math.round((elo - LEAGUES[i].min) / (next.min - LEAGUES[i].min) * 100) : 100;
+  return { name: LEAGUES[i].name, next, pct, need: next ? next.min - elo : 0 };
+}
+const league = elo => leagueInfo(elo).name;
+
+function ava(name) {
+  let h = 0;
+  for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) % 360;
+  const letter = esc(Array.from(String(name))[0] || "?").toUpperCase();
+  return `<span class="ava" style="background:hsl(${h},55%,45%)">${letter}</span>`;
+}
+const star = p => isPremium(p) ? ` <span class="pstar" title="Premium">⭐</span>` : "";
+
+function spark(h) {
+  if (!h || h.length < 2) return "";
+  const W = 460, H = 70, min = Math.min(...h), max = Math.max(...h), span = max - min || 1;
+  const pts = h.map((v, i) => `${(i / (h.length - 1) * W).toFixed(1)},${(H - 6 - (v - min) / span * (H - 12)).toFixed(1)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(t("eloHistory"))}">
+    <polyline points="${pts}" fill="none" stroke="var(--green)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function embed(url) {
+  const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+  if (m) return `<iframe src="https://www.youtube.com/embed/${m[1]}" allowfullscreen loading="lazy"></iframe>`;
+  if (!/^https?:\/\//i.test(url)) return `<span class="muted">${esc(url)}</span>`;
+  if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) return `<video controls src="${esc(url)}"></video>`;
+  return `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>`;
+}
+
+// ================== NAVIGATSIYA ==================
+function go(v) { view = v; session = null; render(); }
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", theme);
+  const b = document.getElementById("theme");
+  if (b) b.textContent = theme === "light" ? "🌙" : "☀️";
+}
+function toggleTheme() { theme = theme === "light" ? "dark" : "light"; local.set("mw_theme", theme); applyTheme(); }
+
+function renderNav() {
+  const items = ["home", "tests", "tournaments", "leaderboard", "videos", "premium", "admin"];
+  document.getElementById("nav").innerHTML = items
+    .map(v => `<button class="${view === v ? "active" : ""}" onclick="go('${v}')">${v === "premium" ? "⭐ " : ""}${t(v)}</button>`).join("");
+  const sel = document.getElementById("lang");
+  if (!sel.options.length) {
+    sel.innerHTML = Object.keys(I18N).map(c => `<option value="${c}">${I18N[c].name}</option>`).join("");
+    sel.onchange = () => { lang = sel.value; local.set("mw_lang", lang); render(); };
+    const tb = document.getElementById("theme");
+    if (tb) tb.onclick = toggleTheme;
+  }
+  sel.value = lang;
+  const tb = document.getElementById("theme");
+  if (tb) tb.title = t("theme");
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = I18N[lang].rtl ? "rtl" : "ltr";
+  applyTheme();
+  renderNav();
+  const views = { home: vHome, tests: vTests, tournaments: vTourn, leaderboard: vBoard, videos: vVideos, premium: vPremium, admin: vAdmin };
+  let html;
+  try {
+    html = views[view]();
+  } catch (e) {
+    console.error(e);
+    html = `<div class="card"><h2>⚠ Xatolik</h2><pre style="white-space:pre-wrap">${esc(e.stack || e)}</pre></div>`;
+  }
+  const appEl = document.getElementById("app");
+  const key = view + (session ? "s" : "");
+  appEl.classList.toggle("enter", key !== lastKey);
+  lastKey = key;
+  appEl.innerHTML = html;
+  document.getElementById("footer").innerHTML = `❤ ${esc(t("thanks"))}`;
+  syncTimer();
+}
+
+// ================== TAYMER ==================
+function sessionVisible() {
+  return !!session && !session.done && !session.state &&
+    ((view === "tests" && session.mode === "practice") || (view === "tournaments" && session.mode === "t"));
+}
+function syncTimer() {
+  const need = sessionVisible() && !session.answered;
+  if (!need) { if (timerId) { clearInterval(timerId); timerId = null; } return; }
+  if (!session.deadline) session.deadline = Date.now() + QUESTION_TIME * 1000;
+  if (!timerId) timerId = setInterval(tick, 200);
+  tick();
+}
+function tick() {
+  if (!sessionVisible() || session.answered) return;
+  const left = session.deadline - Date.now();
+  const el = document.getElementById("tbar");
+  if (el) { el.style.width = Math.max(0, left / (QUESTION_TIME * 10)) + "%"; el.className = left < 5000 ? "low" : ""; }
+  if (left <= 0) answer(-1);
+}
+
+// ================== O'YINCHI ==================
+function register(e) {
+  e.preventDefault();
+  const name = e.target.pname.value.trim().slice(0, 30);
+  if (!name || ["__proto__", "constructor", "prototype"].includes(name)) return false;
+  if (!Object.prototype.hasOwnProperty.call(db.players, name)) {
+    db.players[name] = { elo: START_ELO, games: 0, wins: 0, streak: 0, best: 0, history: [START_ELO], seen: [], day: todayKey(), today: 0 };
+  }
+  local.set("mw_me", name);
+  save(); render();
+  return false;
+}
+function logoutPlayer() { local.del("mw_me"); render(); }
+
+function vHome() {
+  const syms = `<div class="syms" aria-hidden="true"><span>∑</span><span>π</span><span>√</span><span>∞</span><span>÷</span><span>∫</span></div>`;
+  const p = myData();
+  if (!p) {
+    return `<div class="card hero">${syms}
+      <h1>∑ MathWorld</h1><p>${esc(t("subtitle"))}</p>
+      <form onsubmit="return register(event)">
+        <input name="pname" placeholder="${esc(t("yourName"))}" maxlength="30" required style="max-width:320px">
+        <br><button class="primary">${t("start")}</button>
+      </form></div>`;
+  }
+  const rank = Object.entries(db.players).sort((a, b) => b[1].elo - a[1].elo).findIndex(x => x[0] === me()) + 1;
+  const L = leagueInfo(p.elo);
+  const plan = isPremium(p)
+    ? `<p class="okt"><b>⭐ ${t("premiumActive")} — ${t("until")} ${fmtDate(p.premiumUntil)}</b></p>`
+    : `<p class="muted">${t("freeLeft")}: <b>${dailyLeft(p)} / ${db.settings.freeLimit}</b> · <a href="#" onclick="go('premium');return false" style="color:var(--gold);font-weight:700">⭐ ${t("getPremium")}</a></p>`;
+  return `<div class="card hero">${syms}
+    <h1>${esc(t("welcome"))}, ${esc(me())}!${star(p)}</h1><p>${esc(t("subtitle"))}</p>
+    <div class="stats">
+      <div class="stat"><b>${p.elo}</b>${t("rating")}</div>
+      <div class="stat"><b>${L.name}</b>${t("league")}</div>
+      <div class="stat"><b>#${rank}</b>${t("rank")}</div>
+      <div class="stat"><b>${p.games}</b>${t("games")}</div>
+      <div class="stat"><b>🔥 ${p.best || 0}</b>${t("streak")}</div>
+    </div>
+    <div class="bar" title="${L.pct}%"><i style="width:${L.pct}%"></i></div>
+    <p class="muted">${L.next ? `${L.need} ${t("toNext")} (${L.next.name})` : t("maxLeague")}</p>
+    ${plan}
+    ${spark(p.history)}
+    <div class="features">
+      <div class="feat" onclick="startPractice()"><span class="ico">🎯</span>${t("play")}</div>
+      <div class="feat" onclick="go('tournaments')"><span class="ico">🏆</span>${t("tournaments")}</div>
+      <div class="feat" onclick="go('leaderboard')"><span class="ico">📊</span>${t("leaderboard")}</div>
+      <div class="feat" onclick="go('videos')"><span class="ico">🎬</span>${t("videos")}</div>
+    </div>
+    <p><button class="ghost" onclick="logoutPlayer()">⎋</button></p>
+  </div>`;
+}
+
+// ================== TESTLAR VA ELO ==================
+// Har bir savol o'yinchiga faqat BIR MARTA beriladi (p.seen). Savollar Elo'ga yaqin qiyinlikdan tanlanadi.
+function pickQ(p) {
+  p.seen = p.seen || [];
+  const list = db.tests.filter(x => !p.seen.includes(x.id));
+  if (!list.length) return null;
+  const w = list.map(x => 1 / (1 + Math.abs(x.diff - p.elo) / 150));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; }
+  return list[list.length - 1];
+}
+// Keyingi mashq savoli yoki "limit" / "done" holati
+function practiceState(p) {
+  if (!isPremium(p) && dailyLeft(p) <= 0) return { state: "limit", qid: null };
+  const q = pickQ(p);
+  return q ? { state: null, qid: q.id } : { state: "done", qid: null };
+}
+
+function startPractice() {
+  const p = myData();
+  if (!p) { alert(t("needName")); return go("home"); }
+  session = Object.assign({ mode: "practice", answered: false, score: 0, deadline: null }, practiceState(p));
+  view = "tests"; render();
+}
+
+function answer(i) {
+  const s = session;
+  if (!s || s.answered || s.state) return;
+  const q = db.tests.find(x => x.id === s.qid);
+  const p = myData();
+  if (!q || !p) return;
+  const ok = i === q.ans;          // i = -1: vaqt tugadi (xato hisoblanadi)
+  const expected = 1 / (1 + Math.pow(10, (q.diff - p.elo) / 400));
+  const delta = Math.round(K * ((ok ? 1 : 0) - expected));
+  p.elo = Math.max(100, p.elo + delta);
+  p.games++; if (ok) p.wins++;
+  p.streak = ok ? (p.streak || 0) + 1 : 0;
+  p.best = Math.max(p.best || 0, p.streak);
+  p.history.push(p.elo); if (p.history.length > 50) p.history.shift();
+  if (s.mode === "practice") {
+    p.seen = p.seen || []; if (!p.seen.includes(q.id)) p.seen.push(q.id);   // qayta chiqmaydi
+    if (p.day !== todayKey()) { p.day = todayKey(); p.today = 0; }
+    p.today = (p.today || 0) + 1;
+  }
+  s.answered = true; s.chosen = i; s.delta = delta; s.newElo = p.elo; s.timeout = i === -1;
+  if (ok) s.score++;
+  save(); render();
+}
+
+function nextQ() {
+  const s = session;
+  if (!s) return;
+  if (s.mode === "practice") {
+    const p = myData();
+    if (!p) return;
+    Object.assign(s, { answered: false, deadline: null, chosen: undefined, timeout: false }, practiceState(p));
+  } else {
+    s.idx++;
+    if (s.idx >= s.qids.length) {
+      s.done = true;
+      const tr = db.tournaments.find(x => x.id === s.tid);
+      if (tr) { tr.results[me()] = { score: s.score, total: s.qids.length }; save(); }
+    } else {
+      s.qid = s.qids[s.idx]; s.answered = false; s.deadline = null;
+    }
+  }
+  render();
+}
+function endSession() { session = null; render(); }
+
+function vSession() {
+  const s = session;
+  if (s.state) {
+    const lim = s.state === "limit";
+    return `<div class="card lockbox"><div class="bigico">${lim ? "🔒" : "🎉"}</div>
+      <h2>${lim ? t("getPremium") : t("finish")}</h2><p>${t(lim ? "limitReached" : "allDone")}</p>
+      ${lim ? `<button class="primary" onclick="go('premium')">⭐ ${t("getPremium")}</button> ` : ""}
+      <button class="ghost" onclick="endSession()">${t("finish")}</button></div>`;
+  }
+  if (s.done) {
+    return `<div class="card hero"><h2>${t("result")}</h2>
+      <div class="big">${s.score} / ${s.qids.length}</div>
+      <button class="primary" onclick="endSession()">${t("finish")}</button></div>`;
+  }
+  const q = db.tests.find(x => x.id === s.qid);
+  const p = myData() || {};
+  const progress = s.mode === "t" ? `<span class="muted">${s.idx + 1} / ${s.qids.length}</span> · ` : "";
+  const opts = q.opts.map((o, i) => {
+    let cls = "opt";
+    if (s.answered) { if (i === q.ans) cls += " ok"; else if (i === s.chosen) cls += " bad"; }
+    return `<button class="${cls}" ${s.answered ? "disabled" : ""} onclick="answer(${i})">${esc(o)}</button>`;
+  }).join("");
+  const ok = s.chosen === q.ans;
+  const verdict = s.timeout ? t("timeUp") : ok ? t("correct") : t("incorrect");
+  const fb = s.answered
+    ? `<p class="fb ${ok ? "okt" : "badt"}">${verdict} · ${t("rating")}: ${s.newElo} (${s.delta >= 0 ? "+" : ""}${s.delta})</p>
+       ${ok ? "" : `<p class="fb okt">✔ ${t("correctAnswer")}: ${esc(q.opts[q.ans])}</p>`}
+       <button class="primary" onclick="nextQ()">${s.mode === "t" && s.idx + 1 >= s.qids.length ? t("finish") : t("next")}</button>` : "";
+  const timer = s.answered ? "" : `<div class="timer"><i id="tbar" style="width:100%"></i></div>`;
+  return `<div class="card">
+    <div class="row"><div>${progress}<span class="muted">${t("difficulty")}: ${q.diff}</span> · <span class="streak">🔥 ${p.streak || 0}</span></div>
+    <button class="ghost" onclick="endSession()">✕</button></div>
+    ${timer}
+    <h2 class="q">${esc(getQ(q))}</h2><div class="opts">${opts}</div>${fb}</div>`;
+}
+
+function vTests() {
+  if (session && session.mode === "practice") return vSession();
+  return `<div class="card hero"><h2>${t("tests")}</h2>
+    <p class="muted">${db.tests.length}</p>
+    ${db.tests.length ? `<button class="primary" onclick="startPractice()">${t("play")}</button>` : `<p>${t("noItems")}</p>`}
+  </div>`;
+}
+
+// ================== CHEMPIONATLAR (Premium) ==================
+function startTournament(id) {
+  const p = myData();
+  if (!p) { alert(t("needName")); return go("home"); }
+  if (!isPremium(p)) { alert(t("needPremium")); return go("premium"); }
+  const tr = db.tournaments.find(x => x.id === id);
+  if (!tr || tr.results[me()]) return;
+  const qids = tr.qids.filter(i => db.tests.some(x => x.id === i));
+  if (!qids.length) return;
+  session = { mode: "t", tid: id, qids, idx: 0, qid: qids[0], answered: false, score: 0, deadline: null };
+  render();
+}
+
+function vTourn() {
+  if (session && session.mode === "t") return vSession();
+  if (!db.tournaments.length) return `<div class="card hero"><h2>${t("tournaments")}</h2><p>${t("noItems")}</p></div>`;
+  const medals = ["🥇", "🥈", "🥉"];
+  const prem = isPremium(myData());
+  return db.tournaments.slice().reverse().map(tr => {
+    const rows = Object.entries(tr.results).sort((a, b) => b[1].score - a[1].score);
+    const done = me() && tr.results[me()];
+    return `<div class="card">
+      <div class="row"><h2>🏆 ${esc(tr.name)}</h2>
+      ${done ? `<span class="badge">${t("played")}</span>` : `<button class="primary" onclick="startTournament(${tr.id})">${prem ? "" : "🔒 "}${t("join")}</button>`}</div>
+      <p class="muted">${tr.qids.length} · ${rows.length} ${t("player")}</p>
+      ${rows.length ? `<table><tr><th>#</th><th>${t("player")}</th><th>${t("result")}</th></tr>
+      ${rows.map((r, i) => `<tr class="${r[0] === me() ? "me" : ""}"><td>${medals[i] || i + 1}</td><td>${ava(r[0])}${esc(r[0])}</td><td class="elo">${r[1].score}/${r[1].total}</td></tr>`).join("")}</table>` : ""}
+    </div>`;
+  }).join("");
+}
+
+// ================== ELO JADVALI ==================
+function vBoard() {
+  const rows = Object.entries(db.players).sort((a, b) => b[1].elo - a[1].elo);
+  if (!rows.length) return `<div class="card hero"><h2>${t("leaderboard")}</h2><p>${t("noItems")}</p></div>`;
+  const medals = ["🥇", "🥈", "🥉"];
+  const podium = rows.length >= 3
+    ? `<div class="podium">${rows.slice(0, 3).map(([n, p], i) => `<div class="pcard p${i + 1}">
+        <div class="medal">${medals[i]}</div>${ava(n)}<div><b>${esc(n)}</b>${star(p)}</div>
+        <div class="elo">${p.elo}</div><div class="muted">${league(p.elo)}</div></div>`).join("")}</div>`
+    : "";
+  return `${podium}<div class="card"><h2>📊 ${t("leaderboard")}</h2>
+    <table><tr><th>${t("rank")}</th><th>${t("player")}</th><th>${t("league")}</th><th>${t("games")}</th><th>${t("rating")}</th></tr>
+    ${rows.map(([n, p], i) => `<tr class="${n === me() ? "me" : ""}">
+      <td>${medals[i] || i + 1}</td><td>${ava(n)}${esc(n)}${star(p)}</td><td><span class="badge">${league(p.elo)}</span></td><td>${p.games}</td><td class="elo">${p.elo}</td></tr>`).join("")}
+    </table></div>`;
+}
+
+// ================== VIDEO DARSLAR (Premium) ==================
+function vVideos() {
+  if (!isPremium(myData()) && !isAdmin()) {
+    return `<div class="card lockbox"><div class="bigico">🔒</div><h2>${t("videos")}</h2>
+      <p>${t("locked")}</p><button class="primary" onclick="go('premium')">⭐ ${t("getPremium")}</button></div>`;
+  }
+  if (!db.videos.length) return `<div class="card hero"><h2>${t("videos")}</h2><p>${t("noItems")}</p></div>`;
+  return `<div class="grid">${db.videos.slice().reverse().map(v =>
+    `<div class="card video"><h3>${esc(v.title)}</h3>${embed(v.url)}</div>`).join("")}</div>`;
+}
+
+// ================== PREMIUM SAHIFASI ==================
+function copyCard() {
+  const num = db.settings.card.replace(/\s+/g, "");
+  try { navigator.clipboard.writeText(num).then(() => alert(t("copied")), () => {}); } catch (e) {}
+}
+function submitRequest(e) {
+  e.preventDefault();
+  const name = me();
+  if (!myData() || db.requests.some(r => r.name === name)) return false;
+  db.requests.push({ id: Date.now(), name, note: e.target.note.value.trim().slice(0, 100), ts: Date.now() });
+  save(); alert(t("requestSent")); render();
+  return false;
+}
+function redeemCode(e) {
+  e.preventDefault();
+  const p = myData();
+  if (!p) { alert(t("needName")); return false; }
+  const val = e.target.code.value.trim().toUpperCase();
+  const c = db.codes.find(x => x.code === val && !x.used);
+  if (!c) { alert(t("invalidCode")); return false; }
+  c.used = true; c.usedBy = me();
+  grantPremium(me(), c.days);
+  save(); alert(t("premiumActive") + " ⭐"); render();
+  return false;
+}
+
+function vPremium() {
+  const p = myData(), S = db.settings;
+  const active = isPremium(p);
+  const pending = !!p && db.requests.some(r => r.name === me());
+  const syms = `<div class="syms" aria-hidden="true"><span>∑</span><span>π</span><span>√</span><span>∞</span><span>÷</span><span>∫</span></div>`;
+  return `<div class="card hero">${syms}
+      <h1>⭐ ${t("premiumTitle")}</h1><p>${t("premiumDesc")}</p>
+      ${active ? `<div class="notice okbox">✅ ${t("premiumActive")} — ${t("until")} ${fmtDate(p.premiumUntil)}</div>` : ""}
+      <ul class="benefits"><li>${t("benefit1")}</li><li>${t("benefit2")}</li><li>${t("benefit3")}</li><li>${t("benefit4")}</li></ul>
+      <div class="price">${esc(S.price)}</div>
+    </div>
+    <div class="card"><h3>💳 ${t("cardNumber")}</h3>
+      <div class="ccard"><div class="lbl">${t("cardNumber")}</div><div class="num">${esc(S.card)}</div>
+        <div class="lbl">${t("cardHolder")}</div><div class="holder">${esc(S.holder || "—")}</div></div>
+      <p style="text-align:center"><button class="ghost" onclick="copyCard()">📋 ${t("copy")}</button></p>
+      <p class="muted">${t("payHow")}</p>
+      ${!p ? `<p class="notice">${t("needName")}</p>`
+        : pending ? `<p class="notice">⏳ ${t("requestPending")}</p>`
+        : `<form onsubmit="return submitRequest(event)"><label>${t("payNote")}</label>
+           <input name="note" maxlength="100"><button class="primary">${t("paidBtn")}</button></form>`}
+    </div>
+    <div class="card"><h3>🔑 ${t("haveCode")}</h3>
+      <form onsubmit="return redeemCode(event)"><label>${t("code")}</label>
+        <input name="code" required placeholder="XXXXX-XXXXX" autocomplete="off">
+        <button class="primary">${t("activate")}</button></form>
+    </div>`;
+}
+
+// ================== ASOSCHI PANELI ==================
+function adminLogin(e) {
+  e.preventDefault();
+  if (e.target.pw.value === ADMIN_PASSWORD) { sess.set("mw_admin", "1"); render(); }
+  else alert(t("wrongPass"));
+  return false;
+}
+function adminLogout() { sess.del("mw_admin"); render(); }
+
+function addTest(e) {
+  e.preventDefault();
+  if (!isAdmin()) return false;
+  const f = e.target;
+  const opts = [f.o0.value.trim(), f.o1.value.trim(), f.o2.value.trim(), f.o3.value.trim()];
+  const ans = parseInt(f.ans.value, 10) - 1;
+  const q = {};
+  Object.keys(I18N).forEach(c => { const v = f["q_" + c].value.trim(); if (v) q[c] = v; });
+  if (!Object.keys(q).length || opts.some(o => !o) || !(ans >= 0 && ans < 4)) return false;
+  db.tests.push({ id: Date.now(), q, opts, ans, diff: parseInt(f.diff.value, 10) || 1000 });
+  save(); render();
+  return false;
+}
+function delTest(id) { if (!isAdmin()) return; db.tests = db.tests.filter(x => x.id !== id); save(); render(); }
+
+function addVideo(e) {
+  e.preventDefault();
+  if (!isAdmin()) return false;
+  const f = e.target;
+  db.videos.push({ id: Date.now(), title: f.vtitle.value.trim(), url: f.vurl.value.trim() });
+  save(); render();
+  return false;
+}
+function delVideo(id) { if (!isAdmin()) return; db.videos = db.videos.filter(x => x.id !== id); save(); render(); }
+
+function addTournament(e) {
+  e.preventDefault();
+  if (!isAdmin()) return false;
+  const f = e.target;
+  const qids = [...f.querySelectorAll("input[name=qs]:checked")].map(x => Number(x.value));
+  if (!f.tname.value.trim() || !qids.length) return false;
+  db.tournaments.push({ id: Date.now(), name: f.tname.value.trim(), qids, results: {} });
+  save(); render();
+  return false;
+}
+function delTournament(id) { if (!isAdmin()) return; db.tournaments = db.tournaments.filter(x => x.id !== id); save(); render(); }
+
+// To'lov sozlamalari: KARTA RAQAMINI FAQAT ASOSCHI (parol bilan kirgan) o'zgartira oladi
+function saveSettings(e) {
+  e.preventDefault();
+  if (!isAdmin()) { alert(t("onlyFounder")); return false; }
+  const f = e.target;
+  const digits = f.card.value.replace(/\D/g, "");
+  if (digits.length !== 16) { alert(t("invalidCard")); return false; }
+  db.settings.card = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+  db.settings.holder = f.holder.value.trim().slice(0, 40);
+  db.settings.price = f.price.value.trim().slice(0, 40) || DEFAULT_SETTINGS.price;
+  db.settings.days = Math.max(1, parseInt(f.days.value, 10) || 30);
+  db.settings.freeLimit = Math.max(0, parseInt(f.limit.value, 10) || 0);
+  save(); alert(t("saved")); render();
+  return false;
+}
+function approveReq(id) {
+  if (!isAdmin()) return;
+  const r = db.requests.find(x => x.id === id);
+  if (r) grantPremium(r.name, db.settings.days);
+  db.requests = db.requests.filter(x => x.id !== id);
+  save(); render();
+}
+function rejectReq(id) { if (!isAdmin()) return; db.requests = db.requests.filter(x => x.id !== id); save(); render(); }
+function genCode() {
+  if (!isAdmin()) return;
+  db.codes.push({ code: makeCode(), days: db.settings.days, used: false });
+  save(); render();
+}
+function delCode(code) { if (!isAdmin()) return; db.codes = db.codes.filter(x => x.code !== code); save(); render(); }
+
+// Zaxira nusxa
+function exportData() {
+  if (!isAdmin()) return;
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mathworld-backup.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function applyImport(text) {
+  if (!isAdmin()) return false;
+  try {
+    const d = JSON.parse(text);
+    if (!validDB(d)) return false;
+    db = ensureDB(d); save(); session = null;
+    return true;
+  } catch (e) { return false; }
+}
+function importData(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { const ok = applyImport(String(r.result)); alert(ok ? t("imported") : t("importFail")); render(); };
+  r.readAsText(file);
+}
+
+function qInputs() {
+  const codes = Object.keys(I18N);
+  const one = k => `<label>${t("question")} — ${I18N[k].name}</label><input name="q_${k}">`;
+  return codes.slice(0, 2).map(one).join("") +
+    `<details><summary class="muted">${t("moreLangs")}</summary>${codes.slice(2).map(one).join("")}</details>`;
+}
+
+function vAdmin() {
+  if (!isAdmin()) {
+    return `<div class="card" style="max-width:380px;margin:30px auto">
+      <h2>🔒 ${t("admin")}</h2>
+      <form onsubmit="return adminLogin(event)">
+        <label>${t("password")}</label>
+        <input type="password" name="pw" required>
+        <button class="primary">${t("login")}</button>
+      </form></div>`;
+  }
+  const S = db.settings;
+  return `
+  <div class="row card"><h2>⚙ ${t("admin")}</h2><button class="ghost" onclick="adminLogout()">${t("logout")}</button></div>
+
+  <div class="card"><h3>💳 ${t("paySettings")}</h3>
+    <p class="muted">${t("onlyFounder")}</p>
+    <form onsubmit="return saveSettings(event)">
+      <label>${t("cardNumber")} (16)</label><input name="card" value="${esc(S.card)}" inputmode="numeric" maxlength="23" required>
+      <label>${t("cardHolder")}</label><input name="holder" value="${esc(S.holder)}" maxlength="40">
+      <label>${t("priceText")}</label><input name="price" value="${esc(S.price)}" maxlength="40">
+      <label>${t("durationDays")}</label><input name="days" type="number" min="1" value="${S.days}">
+      <label>${t("dailyLimit")}</label><input name="limit" type="number" min="0" value="${S.freeLimit}">
+      <button class="primary">${t("save")}</button>
+    </form>
+  </div>
+
+  <div class="card"><h3>🧾 ${t("requests")}</h3>
+    ${db.requests.length ? `<table>${db.requests.map(r => `<tr>
+      <td>${ava(r.name)}${esc(r.name)}<div class="muted">${esc(r.note || "")} · ${fmtDate(r.ts)}</div></td>
+      <td style="white-space:nowrap"><button class="primary" style="padding:6px 12px;font-size:.9rem" onclick="approveReq(${r.id})">${t("approve")}</button>
+      <button class="danger" onclick="rejectReq(${r.id})">${t("reject")}</button></td></tr>`).join("")}</table>`
+      : `<p class="muted">${t("noRequests")}</p>`}
+  </div>
+
+  <div class="card"><h3>🔑 ${t("codes")}</h3>
+    <button class="primary" onclick="genCode()">＋ ${t("genCode")}</button>
+    <table>${db.codes.slice().reverse().map(c => `<tr>
+      <td><b style="font-family:monospace;letter-spacing:1px">${esc(c.code)}</b></td><td>${c.days}d</td>
+      <td>${c.used ? `<span class="badge">${t("used")}: ${esc(c.usedBy || "")}</span>` : `<span class="badge">${t("free")}</span>`}</td>
+      <td><button class="danger" data-code="${esc(c.code)}" onclick="delCode(this.dataset.code)">${t("delete")}</button></td></tr>`).join("")}</table>
+  </div>
+
+  <div class="card"><h3>${t("addTest")}</h3>
+    <form onsubmit="return addTest(event)">
+      ${qInputs()}
+      ${[0, 1, 2, 3].map(i => `<label>${t("option")} ${i + 1}</label><input name="o${i}" required>`).join("")}
+      <label>${t("correctOpt")}</label><input name="ans" type="number" min="1" max="4" required>
+      <label>${t("difficulty")} (Elo)</label><input name="diff" type="number" min="100" max="3000" value="1000">
+      <button class="primary">${t("save")}</button>
+    </form>
+    <table>${db.tests.map(x => `<tr><td>${esc(getQ(x))}</td><td class="elo">${x.diff}</td>
+      <td><button class="danger" onclick="delTest(${x.id})">${t("delete")}</button></td></tr>`).join("")}</table>
+  </div>
+
+  <div class="card"><h3>${t("addVideo")}</h3>
+    <form onsubmit="return addVideo(event)">
+      <label>${t("videoTitle")}</label><input name="vtitle" required>
+      <label>${t("videoUrl")}</label><input name="vurl" required>
+      <button class="primary">${t("save")}</button>
+    </form>
+    <table>${db.videos.map(v => `<tr><td>${esc(v.title)}</td>
+      <td><button class="danger" onclick="delVideo(${v.id})">${t("delete")}</button></td></tr>`).join("")}</table>
+  </div>
+
+  <div class="card"><h3>${t("newTournament")}</h3>
+    <form onsubmit="return addTournament(event)">
+      <label>${t("tName")}</label><input name="tname" required>
+      <label>${t("pickTests")}</label>
+      <div class="checks">${db.tests.map(x => `<label><input type="checkbox" name="qs" value="${x.id}">${esc(getQ(x))}</label>`).join("")}</div>
+      <button class="primary">${t("save")}</button>
+    </form>
+    <table>${db.tournaments.map(x => `<tr><td>🏆 ${esc(x.name)}</td>
+      <td><button class="danger" onclick="delTournament(${x.id})">${t("delete")}</button></td></tr>`).join("")}</table>
+  </div>
+
+  <div class="card"><h3>💾 ${t("backup")}</h3>
+    <p class="muted">${t("backupNote")}</p>
+    <div class="actions">
+      <button class="ghost" onclick="exportData()">⬇ ${t("exportData")}</button>
+      <label class="ghost filebtn">⬆ ${t("importData")}<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label>
+    </div>
+  </div>`;
+}
+
+render();
+
+  </script>
+
+  <script>
+    // Google Translate: dunyoning 100+ tilini qo'shadi (internet kerak)
+    function googleTranslateElementInit() {
+      try {
+        new google.translate.TranslateElement({ layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false }, 'google_translate_element');
+      } catch (e) {}
+    }
+  </script>
+  <script async src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
